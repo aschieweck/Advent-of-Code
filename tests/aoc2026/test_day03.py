@@ -1,0 +1,240 @@
+import pytest
+import textwrap
+
+from aoc2026.day03 import count_squares, count_squares_rotated
+
+
+def grid(s: str) ->  list[str]:
+     return textwrap.dedent(s).strip("\n").splitlines()
+
+
+@pytest.mark.parametrize(
+    "grid_map,expected",
+    [
+        # One square each
+        pytest.param(
+            grid("""
+                #...#
+                .....
+                .....
+                .....
+                #...#
+            """),
+            1,
+            id="one-corners",
+        ),
+        pytest.param(
+            grid("""
+                .#..#
+                .....
+                .....
+                .#..#
+                .....
+            """),
+            1,
+            id="one-offset",
+        ),
+        pytest.param(
+            grid("""
+                .....
+                .....
+                .##..
+                .##..
+                .....
+            """),
+            1,
+            id="one-adjacent",
+        ),
+        pytest.param(
+            grid("""
+                #.###
+                .##.#
+                ##.##
+                .#.#.
+                .##.#
+            """),
+            1,
+            id="one-dense",
+        ),
+        # Two squares each
+        pytest.param(
+            grid("""
+                #..#
+                .##.
+                .##.
+                #..#
+            """),
+            2,
+            id="two-nested",
+        ),
+        pytest.param(
+            grid("""
+                #...#
+                .....
+                ..#.#
+                .....
+                #.#.#
+            """),
+            2,
+            id="two-shared-corner",
+        ),
+        pytest.param(
+            grid("""
+                #...#..
+                .......
+                ..#...#
+                .......
+                #...#..
+                .......
+                ..#...#
+            """),
+            2,
+            id="two-overlapping",
+        ),
+        pytest.param(
+            grid("""
+                .##..
+                .##.#
+                .....
+                #.##.
+                ..##.
+            """),
+            2,
+            id="two-separate",
+        ),
+        # Larger counts
+        pytest.param(
+            grid("""
+                #.#.#
+                .....
+                #.#.#
+                .....
+                #.#.#
+            """),
+            5,
+            id="five-four-small-one-large",
+        ),
+        pytest.param(
+            grid("""
+                #####
+                #####
+                #####
+                #####
+                #####
+            """),
+            30,
+            id="thirty-full-grid",
+        ),
+    ],
+)
+def test_count_squares(grid_map, expected):
+    assert count_squares(grid_map) == expected
+
+
+@pytest.mark.parametrize(
+    "forest,expected",
+    [
+        # One square each
+        pytest.param(
+            grid("""
+                #...#
+                .....
+                .....
+                .....
+                #...#
+            """),
+            1,
+            id="one-axis-aligned",
+        ),
+        pytest.param(
+            grid("""
+                .#...
+                ....#
+                .....
+                #....
+                ...#.
+            """),
+            1,
+            id="one-tilted",
+        ),
+        pytest.param(
+            grid("""
+                ..#..
+                .....
+                #...#
+                .....
+                ..#..
+            """),
+            1,
+            id="one-diamond",
+        ),
+        pytest.param(
+            grid("""
+                ....#..
+                .......
+                #......
+                .......
+                ......#
+                .......
+                ..#....
+            """),
+            1,
+            id="one-tilted-large",
+        ),
+        # Six squares each
+        pytest.param(
+            grid("""
+                #..#..#
+                .......
+                .......
+                #..#..#
+                .......
+                .......
+                #..#..#
+            """),
+            6,
+            id="six-lattice",
+        ),
+        pytest.param(
+            grid("""
+                ..#....
+                ....#..
+                .#....#
+                ...#...
+                #....#.
+                ..#....
+                ....#..
+            """),
+            6,
+            id="six-tilted-lattice",
+        ),
+        # Larger counts
+        pytest.param(
+            grid("""
+                #.###
+                .##.#
+                ##.##
+                .#.#.
+                .##.#
+            """),
+            5,
+            id="five-dense",
+        ),
+        pytest.param(
+            grid("""
+                #######
+                #######
+                #######
+                #######
+                #######
+                #######
+                #######
+            """),
+            196,
+            id="full-7x7",
+        ),
+    ],
+)
+def test_count_squares_rotated(forest, expected):
+    assert count_squares_rotated(forest) == expected
+
